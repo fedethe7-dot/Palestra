@@ -28,51 +28,72 @@ export const aLato = (e, kg) => { kg = num(kg); if (kg == null || !perLato(e)) r
 export const daLato = (e, v) => { v = num(v); if (v == null || !perLato(e)) return v; return Math.round((barKg() + 2 * v) * 100) / 100; };
 /* Numero da mostrare (per lato sul bilanciere) e testo con unità */
 export const kgN = (e, kg, dec = 2) => fmt(aLato(e, kg), dec);
-export const kgT = (e, kg, dec = 2) => perLato(e) ? (aLato(e, kg) ? `${kgN(e, kg, dec)} kg per lato` : 'solo bilanciere') : `${fmt(num(kg), dec)} kg`;
+export const kgT = (e, kg, dec = 2) => perLato(e) ? (aLato(e, kg) ? `${kgN(e, kg, dec)} kg per lato` : 'solo bilanciere') : attrezzoDi(e) === 'Manubri' ? `${fmt(num(kg), dec)} kg a manubrio` : `${fmt(num(kg), dec)} kg`;
 
-/* ---------- Dischi ---------- */
-/* Bilanciere: dischi per lato (ogni disco si usa a coppie). Restituisce null se non c'è un bilanciere */
-export function dischiBilanciere(totale) {
-  const a = attrezzatura(), bar = barKg();
-  let lato = (totale - bar) / 2;
-  if (lato < 0) return { lato: [], esatto: false, totale: bar, sotto: true };
-  const disp = [...a.dischi].map(d => ({ kg: num(d.kg), n: Math.floor((num(d.qta) || 0) / 2) })).filter(d => d.kg > 0).sort((x, y) => y.kg - x.kg);
-  const usati = [];
-  for (const d of disp) { let n = d.n; while (n > 0 && lato >= d.kg - 1e-9) { usati.push(d.kg); lato -= d.kg; n--; } }
-  const tot = bar + usati.reduce((s, x) => s + x, 0) * 2;
-  return { lato: usati, esatto: Math.abs(lato) < 1e-6, totale: tot };
+/* ---------- Dischi ----------
+   Bilanciere: si registra il peso PER LATO (bilanciere escluso); nel telefono e nel foglio resta il peso reale.
+   Manubri componibili: si registra il peso di UN manubrio (impugnatura + dischi delle due estremità).
+   Il calcolo prova tutte le combinazioni dei dischi che hai davvero e sceglie quella con meno dischi. */
+const U = 0.05;   // precisione del calcolo (kg)
+const r2 = x => Math.round(x * 100) / 100;
+/* Combinazione esatta con meno dischi possibile per arrivare a "obiettivo" (kg), oppure null se non si può */
+export function componi(obiettivo, disp) {
+  const T = Math.round(obiettivo / U);
+  if (T < 0 || Math.abs(T * U - obiettivo) > 1e-6) return null;
+  const best = new Array(T + 1).fill(null); best[0] = [];
+  disp.forEach(d => { const u = Math.round(d.kg / U); for (let k = 0; k < d.n; k++) for (let t = T; t >= u; t--)
+    if (best[t - u] && (!best[t] || best[t - u].length + 1 < best[t].length)) best[t] = [...best[t - u], d.kg]; });
+  return best[T] ? best[T].sort((a, b) => b - a) : null;
 }
-/* Carrucola: dischi caricati sul perno (solo quelli segnati come adatti) */
-export function dischiCarrucola(totale) {
-  const a = attrezzatura();
-  const max = num(a.carrucolaMax) || 30;
-  let resto = Math.min(totale, max);
-  const disp = a.dischi.filter(d => d.carrucola).map(d => ({ kg: num(d.kg), n: num(d.qta) || 0 })).filter(d => d.kg > 0).sort((x, y) => y.kg - x.kg);
-  const usati = [];
-  for (const d of disp) { let n = d.n; while (n > 0 && resto >= d.kg - 1e-9) { usati.push(d.kg); resto -= d.kg; n--; } }
-  return { dischi: usati, esatto: Math.abs(resto) < 1e-6 && totale <= max, totale: usati.reduce((s, x) => s + x, 0), oltre: totale > max, max };
+/* Tutti i pesi raggiungibili con i dischi (per un lato / un'estremità) */
+function combinazioni(dischi, max) {
+  const fatti = new Set([0]);
+  for (const d of dischi) for (let k = 0; k < d.n; k++) { [...fatti].forEach(x => { const y = r2(x + d.kg); if (y <= max) fatti.add(y); }); }
+  return [...fatti].sort((a, b) => a - b);
+}
+/* Dischi utilizzabili: sul bilanciere a coppie (uno per lato); sui manubri a quattro (2 manubri × 2 estremità), solo quelli che ci stanno */
+export const adattoManubri = d => d.manubri ?? (d.carrucola !== false);
+const dispLato = () => attrezzatura().dischi.map(d => ({ kg: num(d.kg), n: Math.floor((num(d.qta) || 0) / 2) })).filter(d => d.kg > 0 && d.n > 0);
+const dispEstremita = () => attrezzatura().dischi.filter(adattoManubri).map(d => ({ kg: num(d.kg), n: Math.floor((num(d.qta) || 0) / 4) })).filter(d => d.kg > 0 && d.n > 0);
+export const impugnaturaKg = () => num(attrezzatura().impugnatura) ?? 2;
+/* Risultato comune: dischi da montare per lato/estremità, se è esatto, e i due carichi fattibili più vicini (giu/su) */
+function calcola(parte, disp, daParte) {
+  if (parte < -1e-9) return { dischi: [], esatto: false, sotto: true, parte: 0, giu: null, su: daParte(0) };
+  const ok = componi(r2(parte), disp);
+  if (ok) return { dischi: ok, esatto: true, parte: r2(parte), giu: null, su: null };
+  const poss = combinazioni(disp, 500), giu = [...poss].reverse().find(x => x < parte), su = poss.find(x => x > parte);
+  return { dischi: componi(giu ?? 0, disp) || [], esatto: false, parte: r2(giu ?? 0), giu: giu != null ? daParte(giu) : null, su: su != null ? daParte(su) : null };
+}
+/* Bilanciere: totale = peso reale; restituisce i dischi per UN lato */
+export function dischiBilanciere(totale) {
+  const bar = barKg(), x = calcola((totale - bar) / 2, dispLato(), l => r2(bar + 2 * l));
+  return { ...x, lato: x.dischi, bar, totale: r2(bar + 2 * x.parte) };
+}
+/* Manubrio componibile: kg = peso di UN manubrio; restituisce i dischi per UNA estremità */
+export function dischiManubrio(kg) {
+  const imp = impugnaturaKg(), x = calcola((kg - imp) / 2, dispEstremita(), l => r2(imp + 2 * l));
+  return { ...x, imp, totale: r2(imp + 2 * x.parte) };
 }
 /* Multifunzione: pacco pesi a piastre (Home Gym 900: 5 kg l'una, fino a 60) */
 export function pacco() {
   const a = attrezzatura(), passo = num(a.passoMulti) || 5, max = num(a.multiMax) || 60;
-  const carichi = []; for (let k = passo; k <= max + 1e-9; k += passo) carichi.push(Math.round(k * 100) / 100);
+  const carichi = []; for (let k = passo; k <= max + 1e-9; k += passo) carichi.push(r2(k));
   return { passo, max, carichi };
 }
-/* Tutti i carichi realizzabili con i dischi (a coppie sul bilanciere, singoli sulla carrucola) */
-function combinazioni(dischi, max) {
-  const fatti = new Set([0]);
-  for (const d of dischi) for (let k = 0; k < d.n; k++) { [...fatti].forEach(x => { const y = Math.round((x + d.kg) * 100) / 100; if (y <= max) fatti.add(y); }); }
-  return [...fatti].sort((a, b) => a - b);
-}
 export function carichiPossibili(e) {
-  const a = attrezzatura(), att = attrezzoDi(e);
-  if (att === 'Bilanciere') {
-    const bar = barKg();
-    const lato = combinazioni(a.dischi.map(d => ({ kg: num(d.kg), n: Math.floor((num(d.qta) || 0) / 2) })).filter(d => d.kg > 0), 200);
-    return lato.map(x => Math.round((bar + 2 * x) * 100) / 100);
-  }
+  const att = attrezzoDi(e);
+  if (att === 'Bilanciere') return combinazioni(dispLato(), 200).map(x => r2(barKg() + 2 * x));
+  if (att === 'Manubri') { const imp = impugnaturaKg(); return combinazioni(dispEstremita(), 100).map(x => r2(imp + 2 * x)); }
   if (att === 'Multifunzione') return pacco().carichi;
   return null;
+}
+/* Cosa scrivere nel campo del peso, uguale in tutta l'app */
+export function pesoDaRegistrare(e) {
+  const att = attrezzoDi(e);
+  if (att === 'Bilanciere') return { corto: 'kg per lato', lungo: `Peso da registrare: PER LATO (bilanciere ${fmt(barKg(), 2)} kg escluso)` };
+  if (att === 'Manubri') return { corto: 'kg a manubrio', lungo: `Peso da registrare: UN MANUBRIO (impugnatura ${fmt(impugnaturaKg(), 2)} kg compresa)` };
+  if (att === 'Multifunzione') return { corto: 'kg pacco', lungo: 'Peso da registrare: PACCO PESI (il numero sulla piastra)' };
+  return { corto: 'kg', lungo: 'Peso da registrare: kg' };
 }
 /* Carico realizzabile più vicino (per i suggerimenti del coach); a parità sceglie quello più alto */
 export function caricoFattibile(e, kg) {

@@ -4,7 +4,8 @@
 import { S, save, cfg, records, lastFor, durataAuto, durataDraft, riallineaTempo, stimaKcal, bodyKg, nextSession } from '../dati.js';
 import { esc, fmt, num, todayISO, toast, chiedi, restSec, vibra, uid, secTxt, clamp, fmtDateLong } from '../util.js';
 import { ico, app, apriFoglio, chiudiFoglio, festa } from '../ui.js';
-import { obiettivo, passoKg, dischiBilanciere, pacco, riscaldamento, eRecord, rangeDi, perLato, aLato, daLato, kgN, kgT } from '../coach.js';
+import { obiettivo, passoKg, riscaldamento, eRecord, rangeDi, perLato, aLato, daLato, kgN, kgT, pesoDaRegistrare } from '../coach.js';
+import { dischiInfo, etichettaPeso } from '../dischi.js';
 import { libDi, visualDi, fotoEs, attrezzoDi, alternative, mappaMuscoli, NOMI_MUSCOLI, libreria, GRUPPI } from '../libreria.js';
 import { startRest, stopRest, addRest, apriRestFull, chiudiRestFull, workStato, workDur, workStart, workPause, workResume, workReset, workStop, workSetDur, schermoAcceso, sbloccaAudio, beep } from '../timer.js';
 import { queue, workoutPayload } from '../sync.js';
@@ -29,29 +30,13 @@ export function startWorkout(k) {
 }
 
 /* ---------- Pezzi della schermata ---------- */
-function dischiInfo(e, kg) {
-  kg = num(kg); if (!kg) return '';
-  const att = attrezzoDi(e);
-  if (att === 'Bilanciere') {
-    const r = dischiBilanciere(kg);
-    if (r.sotto) return `<div class="dischi">Solo bilanciere (${fmt(num(S.db.settings.attrezzatura.bilanciere), 1)} kg)</div>`;
-    return `<div class="dischi" aria-label="Dischi per lato">${ico('dischi', 18)}<span>Per lato:</span>${r.lato.length ? r.lato.map(d => `<i class="disco d${String(d).replace('.', '_')}">${fmt(d, 2)}</i>`).join('') : '<em>niente</em>'}
-      ${r.esatto ? `<em class="muted">totale ${fmt(r.totale, 2)} kg</em>` : `<em class="warn">non esatto: ${fmt(aLato(e, r.totale), 2)} kg per lato con i tuoi dischi</em>`}</div>`;
-  }
-  if (att === 'Multifunzione') {
-    const p = pacco(), piastre = Math.round(kg / p.passo * 100) / 100;
-    return `<div class="dischi">${ico('dischi', 18)}<span>Pacco pesi:</span><em>perno su ${Number.isInteger(piastre) ? piastre : '?'} ${piastre === 1 ? 'piastra' : 'piastre'} (${fmt(kg, 2)} kg)</em>
-      ${kg > p.max ? `<em class="warn">oltre il massimo (${fmt(p.max)} kg)</em>` : Number.isInteger(piastre) ? '' : `<em class="warn">il pacco va a passi di ${fmt(p.passo)} kg</em>`}</div>`;
-  }
-  return '';
-}
 const chN = v => Math.max(2, String(v ?? '').length);
 function tabellaSerie(e, i) {
   const last = lastFor(e.nome, S.db.draft.date), cur = setCorrente(e), carico = e.tipo === 'carico';
   const unit = e.tipo === 'tempo' ? 'Sec' : 'Rip';
   const prec = j => { const s = last?.ex.sets[j]; if (!s) return '—'; return carico ? `${s.kg === '' || s.kg == null ? '—' : kgN(e, s.kg)}×${s.reps}` : `${s.reps}${e.tipo === 'tempo' ? '″' : ''}`; };
   return `<div class="serie ${carico ? 'con-kg' : ''}" role="table" aria-label="Serie">
-    <div class="s-riga s-testa" role="row"><span aria-label="Serie">N°</span><span>Ultima</span>${carico ? `<span>${perLato(e) ? 'Kg/lato' : 'Kg'}</span>` : ''}<span>${unit}</span><span>RIR</span><span class="sr-only">Fatta</span></div>
+    <div class="s-riga s-testa" role="row"><span aria-label="Serie">N°</span><span>Ultima</span>${carico ? `<span>${{ 'kg per lato': 'Kg/lato', 'kg a manubrio': 'Kg/man.', 'kg pacco': 'Pacco' }[pesoDaRegistrare(e).corto] || 'Kg'}</span>` : ''}<span>${unit}</span><span>RIR</span><span class="sr-only">Fatta</span></div>
     ${e.sets.map((s, j) => {
       const stato = s.done ? 'fatta' : j === cur ? 'cur' : 'todo', n = j + 1 - e.sets.slice(0, j).filter(x => x.warm).length;
       const kgV = s.kg === '' || s.kg == null || num(s.kg) == null ? '' : String(aLato(e, s.kg)).replace('.', ','), tgt = s.target !== '' && s.target != null ? s.target : '';
@@ -59,7 +44,7 @@ function tabellaSerie(e, i) {
       return `<div class="s-riga ${stato} ${s.warm ? 'warm' : ''}" role="row">
         <button class="s-sel" data-action="set-sel" data-ex="${i}" data-set="${j}" aria-label="Serie ${n}">${s.warm ? 'R' : n}</button>
         <span class="s-prec">${s.warm ? 'riscald.' : prec(n - 1)}</span>
-        ${carico ? campo('kg', kgV, '—', 'decimal', perLato(e) ? 'Kg per lato' : 'Kg') : ''}
+        ${carico ? campo('kg', kgV, '—', 'decimal', pesoDaRegistrare(e).corto) : ''}
         ${campo('reps', s.reps, tgt, 'numeric', e.tipo === 'tempo' ? 'Secondi' : 'Ripetizioni')}
         ${campo('rir', s.rir == null ? '' : s.rir, '–', 'numeric', 'RIR')}
         <button class="s-ok ${s.done ? 'on' : ''}" data-action="set-done" data-ex="${i}" data-set="${j}" aria-label="${s.done ? 'Annulla serie' : 'Segna serie fatta'}" aria-pressed="${s.done}">${ico('check', 18)}</button></div>`; }).join('')}
@@ -95,6 +80,7 @@ function bloccoEsercizio(e, i) {
       <button class="es-info" data-action="tecnica" data-nome="${esc(e.nome)}" aria-label="Tecnica, foto e muscoli di ${esc(e.nome)}">${ico('info', 20)}<span>Tecnica</span></button></div>
     ${e.coach?.testo ? `<div class="coach-tip ${e.coach.tipo}">${ico(e.coach.tipo === 'su' ? 'lampo' : e.coach.tipo === 'stallo' ? 'info' : 'progressi', 18)}<span>${esc(e.coach.testo)}</span></div>` : ''}
     ${warm.length ? `<button class="chip-btn" data-action="riscaldamento">${ico('fuoco', 16)} Aggiungi riscaldamento: ${warm.map(w => `${aLato(e, w.kg) ? kgN(e, w.kg) : 'bil.'}×${w.reps}`).join(', ')}${perLato(e) ? ' (kg per lato)' : ''}</button>` : ''}
+    ${etichettaPeso(e)}
     ${tabellaSerie(e, i)}
     <div class="es-azioni"><button class="btn small ghost" data-action="set-add">${ico('piu', 16)} Serie</button>
       <button class="btn small ghost" data-action="set-del" ${e.sets.filter(s => !s.done).length > 0 && e.sets.length > 1 ? '' : 'disabled'}>${ico('meno', 16)} Serie</button>

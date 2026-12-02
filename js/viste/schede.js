@@ -5,7 +5,8 @@ import { S, save, cfg, sorted, wVolume, nextSession, copiaSchede, statoProgramma
 import { esc, fmt, num, toast, chiedi, fmtDateLong, fmtDate, uid, todayISO } from '../util.js';
 import { testata, ico, app, apriFoglio, chiudiFoglio, vuoto, segmenti } from '../ui.js';
 import { libreria, libDi, visualDi, fotoEs, mappaMuscoli, NOMI_MUSCOLI, GRUPPI, ATTREZZI, MUSCOLI_GRUPPO } from '../libreria.js';
-import { propostaScheda, applicaScheda, rimandaScheda, seriePreviste, perLato, aLato, daLato, kgN, kgT } from '../coach.js';
+import { propostaScheda, applicaScheda, rimandaScheda, seriePreviste, perLato, aLato, daLato, kgN, kgT, pesoDaRegistrare } from '../coach.js';
+import { dischiInfo, etichettaPeso } from '../dischi.js';
 import { lineChart } from '../grafici.js';
 
 let editS = null, libGruppo = 'Tutti', libQuery = '', libAtt = 'Tutti', proposta = null;
@@ -19,7 +20,8 @@ export function viewSchede() {
     return `<article class="card sess ${k === next ? 'next' : ''}">${foto ? `<img class="sess-foto" src="${fotoEs(foto.nome, foto.gruppo, 1)}" alt="" aria-hidden="true">` : ''}
       <div class="sess-in"><div class="row"><span class="lettera">${esc(k)}</span>${k === next ? '<span class="tag">Prossima</span>' : ''}</div>
       <h3>${esc(sc.nome)}</h3><span class="muted small">${sc.esercizi.length} esercizi · ~${minuti(sc)} min · ${l ? 'ultima ' + fmtDate(l.date) : 'mai fatta'}</span>
-      <ul class="sess-es">${sc.esercizi.map(e => `<li><span>${esc(e.nome)}</span><span class="muted">${e.serie}×${esc(e.rip)}${e.carico ? ` · ${kgT(e, e.carico, 1)}` : ''}</span></li>`).join('')}</ul>
+      <ul class="sess-es">${sc.esercizi.map(e => `<li><div class="sess-r"><span>${esc(e.nome)}</span><span class="muted">${e.serie}×${esc(e.rip)}${e.carico ? ` · ${kgT(e, e.carico, 1)}` : ''}</span></div>${e.tipo === 'carico' && num(e.carico) ? `<div class="sess-d">${dischiInfo(e, e.carico)}</div>` : ''}</li>`).join('')}</ul>
+      ${sc.esercizi.some(e => perLato(e)) ? `<p class="peso-nota">${ico('info', 14)} Bilanciere: si registra sempre il peso <b>per lato</b>, bilanciere escluso.</p>` : ''}
       <div class="row-btns"><button class="btn primary" data-action="start" data-s="${esc(k)}">${ico('play', 16)} Inizia</button>
         <button class="btn" data-action="go" data-view="modifica" data-p="${esc(k)}">${ico('matita', 16)} Modifica</button></div></div></article>`;
   }).join('');
@@ -53,8 +55,9 @@ export function viewModifica() {
       <label class="campo"><span>Tipo</span><select data-sk="tipo" data-i="${i}">${tipi.map(([k, l]) => `<option value="${k}" ${e.tipo === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
       <label class="campo"><span>Serie</span><input type="number" inputmode="numeric" data-sk="serie" data-i="${i}" value="${esc(e.serie)}"></label>
       <label class="campo"><span>${e.tipo === 'tempo' ? 'Secondi' : 'Ripetizioni'}</span><input data-sk="rip" data-i="${i}" value="${esc(e.rip)}" placeholder="8-12"></label>
-      ${e.tipo === 'carico' ? `<label class="campo"><span>${perLato(e) ? 'Carico per lato (kg)' : 'Carico (kg)'}</span><input inputmode="decimal" data-sk="carico" data-i="${i}" value="${esc(perLato(e) && num(e.carico) != null ? String(aLato(e, e.carico)).replace('.', ',') : e.carico)}"></label>` : ''}
+      ${e.tipo === 'carico' ? `<label class="campo"><span>Carico (${pesoDaRegistrare(e).corto})</span><input inputmode="decimal" data-sk="carico" data-i="${i}" value="${esc(perLato(e) && num(e.carico) != null ? String(aLato(e, e.carico)).replace('.', ',') : e.carico)}"></label>` : ''}
       <label class="campo"><span>Recupero</span><input data-sk="recupero" data-i="${i}" value="${esc(e.recupero)}" placeholder="90 sec / 2 min"></label></div>
+    ${e.tipo === 'carico' ? `${etichettaPeso(e)}<div class="ed-dischi" data-dischi="${i}">${dischiInfo(e, e.carico)}</div>` : ''}
     <label class="campo"><span>Note</span><input data-sk="note" data-i="${i}" value="${esc(e.note)}" placeholder="Manubri, elastici..."></label></article>`).join('');
   return `${testata('Modifica sessioni', 'Valgono dal prossimo allenamento', { back: 'schede' })}${tabs}
     <datalist id="lista-esercizi">${libreria().map(x => `<option value="${esc(x.nome)}">`).join('')}</datalist>
@@ -96,7 +99,7 @@ export function viewEsercizio() {
   const lista = (ids, cls) => ids.map(m => `<span class="mtag ${cls}">${NOMI_MUSCOLI[m] || m}</span>`).join('');
   const storia = sorted().map(w => ({ w, e: w.exercises.find(y => y.nome.toLowerCase() === String(nome).toLowerCase()) })).filter(y => y.e);
   const rec = records()[storia[0]?.e.nome || nome];
-  const pts = storia.filter(y => y.e.tipo === 'carico').map(y => ({ x: y.w.date, y: exE1rm(y.e), label: `${kgT(y.e, exMaxKg(y.e))} (1RM ~${fmt(exE1rm(y.e), 1)} kg totali)` })).filter(p => p.y);
+  const pts = storia.filter(y => y.e.tipo === 'carico').map(y => ({ x: y.w.date, y: perLato(y.e) ? aLato(y.e, exE1rm(y.e)) : exE1rm(y.e), label: `${kgT(y.e, exMaxKg(y.e))} (massimale stimato ~${kgT(y.e, exE1rm(y.e), 1)})` })).filter(p => p.y);
   const inSess = Object.entries(S.db.schede).filter(([, sc]) => sc.esercizi.some(e => e.nome.toLowerCase() === String(nome).toLowerCase())).map(([k]) => k);
   return `${testata(esc(nome), `${esc(x.gruppo || '')}${x.attrezzo ? ' · ' + esc(x.attrezzo) : ''}`, { back: 'libreria' })}
     <div class="pila">
@@ -108,7 +111,7 @@ export function viewEsercizio() {
       ${x.errori?.length ? `<h4>Errori da evitare</h4><ul class="errori">${x.errori.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}
       <p class="muted small">Consigliato: ${esc(x.rip)} ${x.tipo === 'tempo' ? 'secondi' : 'ripetizioni'} · recupero ${esc(x.recupero)}</p></section>` : ''}
     <section class="card"><div class="row"><h3>I tuoi progressi</h3>${rec ? `<span class="tag">${ico('trofeo', 14)} ${kgT(storia[0]?.e || x, rec.kg)} × ${rec.reps}</span>` : ''}</div>
-      ${pts.length ? lineChart(pts, { unita: 'kg', dec: 1 }) + '<p class="muted small">Massimale stimato (1RM) a ogni allenamento. Tocca il grafico per i dettagli.</p>' : vuoto(storia.length ? 'Esercizio senza carico: guarda lo storico qui sotto' : 'Non hai ancora fatto questo esercizio', 'progressi')}
+      ${pts.length ? lineChart(pts, { unita: storia[0] && perLato(storia[0].e) ? 'kg/lato' : 'kg', dec: 1 }) + '<p class="muted small">Massimale stimato (1RM) a ogni allenamento. Tocca il grafico per i dettagli.</p>' : vuoto(storia.length ? 'Esercizio senza carico: guarda lo storico qui sotto' : 'Non hai ancora fatto questo esercizio', 'progressi')}
       ${storia.length ? `<div class="mini-storia">${storia.slice(-6).reverse().map(y => `<div class="row"><span>${fmtDateLong(y.w.date)}</span><span class="muted">${y.e.sets.map(s => y.e.tipo === 'carico' ? `${kgN(y.e, s.kg)}×${s.reps}` : s.reps).join(' · ')}${y.e.tipo === 'carico' && perLato(y.e) ? ' <small>kg/lato</small>' : ''}</span></div>`).join('')}</div>` : ''}</section>
     <section class="card"><h3>Aggiungi a una sessione</h3><div class="row-btns">${Object.keys(S.db.schede).map(k => inSess.includes(k)
       ? `<button class="btn small" disabled>${ico('check', 14)} ${esc(k)}</button>` : `<button class="btn small primary" data-action="lib-add" data-s="${esc(k)}" data-nome="${esc(nome)}">Sessione ${esc(k)}</button>`).join('')}</div></section>
@@ -261,7 +264,8 @@ export function input(t) {
     else { const e = s.esercizi[+t.dataset.i];
       // carico del bilanciere: scritto per lato, salvato come peso reale
       e[k] = k === 'serie' ? (parseInt(t.value) || 1) : k === 'carico' && perLato(e) && num(t.value) != null ? String(daLato(e, t.value)) : t.value;
-      if (k === 'nome') { const x = libDi(t.value); if (x) { e.gruppo = x.gruppo; e.tipo = x.tipo; } } }
+      if (k === 'nome') { const x = libDi(t.value); if (x) { e.gruppo = x.gruppo; e.tipo = x.tipo; } }
+      if (k === 'carico') { const box = document.querySelector(`[data-dischi="${t.dataset.i}"]`); if (box) box.innerHTML = dischiInfo(e, e.carico); } }
     save(); return true;
   }
   if (t.dataset.bz && bozzaEs) { bozzaEs[t.dataset.bz] = t.value; return true; }

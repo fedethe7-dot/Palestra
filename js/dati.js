@@ -3,7 +3,7 @@
    La struttura è compatibile con le versioni precedenti: migra() aggiunge solo i campi nuovi. */
 import { normDate, todayISO, uid, num, parseISO, isoOf, weekStart, addDays, isoFrom, daysBetween } from './util.js';
 
-export const VERSIONE = '6.6.0';
+export const VERSIONE = '6.7.0';
 
 /* ---------- Le tue schede di partenza: 3 esercizi × 4 serie (novembre 2026, carichi dal foglio Allenamenti) ----------
    Sul bilanciere il carico è il peso reale (bilanciere 8,7 + dischi): l'app lo mostra per lato. */
@@ -71,6 +71,8 @@ export const ATTREZZATURA_DEFAULT = {
   passoBilanciere: 1, passoManubri: 1, passoCarrucola: 1,   // bilanciere: aumento per lato
   // Multifunzione Domyos Home Gym 900: pacco pesi a piastre da 5 kg fino a 60
   multiMax: 60, passoMulti: 5,
+  // Manubri componibili: peso di un'impugnatura vuota (da pesare; si cambia in Impostazioni)
+  impugnatura: 2,
 };
 
 /* Sezioni della schermata Oggi, nell'ordine scelto */
@@ -165,7 +167,7 @@ export function migra(d) {
     });
     settings.schedaNov26 = true;
   }
-  /* 6.6.0: le schede nuove le metto SEMPRE (prima cambiavano solo se il telefono aveva le schede vecchie identiche,
+  /* 6.7.0: le schede nuove le metto SEMPRE (prima cambiavano solo se il telefono aveva le schede vecchie identiche,
      e con una sola modifica l'aggiornamento veniva saltato). Le schede che c'erano finiscono nell'archivio. */
   const programmi = [...(d.programmi || [])];
   const oggi = todayISO();
@@ -180,7 +182,7 @@ export function migra(d) {
     settings[flag] = true;
   };
   if (!d.settings) { settings.schede660 = true; if (oggi >= DATA_HOME_GYM) settings.schedeHomeGym = true; }
-  if (!settings.schede660) cambiaSchede('schede660', 'Schede 3 × 4 (aggiornamento 6.6.0)');
+  if (!settings.schede660) cambiaSchede('schede660', 'Schede 3 × 4 (aggiornamento 6.7.0)');
   if (!settings.schedeHomeGym && oggi >= DATA_HOME_GYM) cambiaSchede('schedeHomeGym', 'Arrivo del multifunzione Home Gym 900');
   // Fabbisogno dai dati reali (orologio + attività + palestra): attivato una volta, si può cambiare in Impostazioni
   if (!settings.attivitaAutoAttivata) { settings.attivita = 'auto'; settings.attivitaAutoAttivata = true; }

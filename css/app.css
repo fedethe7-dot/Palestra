@@ -533,3 +533,13 @@ body.in-allenamento #rest { display: none; }
   .s-prec { font-size: .7rem; letter-spacing: -.02em; } .s-ok { width: 36px; } .s-sel { width: 28px !important; height: 28px !important; font-size: .85rem; }
 }
 .allena .es { padding-top: 8px; }
+
+/* Peso da registrare e dischi nella scheda (6.7.0) */
+.peso-reg { display: flex; align-items: center; gap: 6px; margin: 8px 0 4px; padding: 6px 10px; border-radius: var(--r-s); background: var(--surface); border: 1px dashed var(--line); font-size: .78rem; font-weight: 700; color: var(--text); }
+.peso-reg svg { flex: none; opacity: .7; }
+.peso-nota { display: block; margin: 0 0 8px; font-size: .78rem; color: var(--muted); }
+.sess-es li { flex-direction: column; align-items: stretch; gap: 4px; }
+.sess-es li .sess-r { display: flex; justify-content: space-between; gap: 8px; }
+.sess-d .dischi { font-size: .76rem; gap: 4px; } .sess-d .disco { min-width: 26px; height: 24px; font-size: .7rem; } .sess-d .disco.d20 { height: 30px; } .sess-d .disco.d5 { height: 27px; }
+.ed-dischi:empty { display: none; } .ed-dischi { margin: 2px 0 8px; }
+.peso-nota svg { vertical-align: -2px; margin-right: 4px; }

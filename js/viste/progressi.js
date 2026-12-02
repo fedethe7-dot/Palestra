@@ -24,7 +24,8 @@ function forza() {
   if (!nomi.length) return vuoto('Registra il primo allenamento per vedere i progressi', 'progressi');
   if (!nomi.includes(chartEx)) chartEx = Object.values(S.db.schede)[0]?.esercizi.find(e => nomi.includes(e.nome))?.nome || nomi[0];
   const voci = ws.map(w => ({ w, e: w.exercises.find(x => x.nome === chartEx) })).filter(x => x.e);
-  const M = { e1rm: ['Massimale stimato', e => exE1rm(e), 'kg', 1], max: ['Carico massimo', e => perLato(e) ? aLato(e, exMaxKg(e)) : exMaxKg(e), voci[0] && perLato(voci[0].e) ? 'kg/lato' : 'kg', 2], vol: ['Volume', e => exVolume(e), 'kg', 0], rip: ['Ripetizioni totali', e => exReps(e), 'rip', 0] };
+  const unitaEs = voci[0] && perLato(voci[0].e) ? 'kg/lato' : 'kg';
+  const M = { e1rm: ['Massimale stimato', e => perLato(e) ? aLato(e, exE1rm(e)) : exE1rm(e), unitaEs, 1], max: ['Carico massimo', e => perLato(e) ? aLato(e, exMaxKg(e)) : exMaxKg(e), unitaEs, 2], vol: ['Volume', e => exVolume(e), 'kg totali sollevati', 0], rip: ['Ripetizioni totali', e => exReps(e), 'rip', 0] };
   const [titolo, f, unita, dec] = M[metrica];
   const pts = voci.map(({ w, e }) => ({ x: w.date, y: f(e), label: `${fmt(f(e), dec)} ${unita} · ${e.sets.map(s => `${kgN(e, s.kg)}×${s.reps}`).join(' ')}${perLato(e) ? ' kg/lato' : ''}` })).filter(p => p.y);
   const delta = pts.length > 1 ? (pts.at(-1).y / pts[0].y - 1) * 100 : null;

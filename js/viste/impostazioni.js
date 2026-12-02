@@ -6,7 +6,7 @@ import { esc, fmt, num, toast, chiedi, todayISO, scaricaFile, fmtDateLong, clamp
 import { testata, ico, app, segmenti, interruttore } from '../ui.js';
 import { applicaTema, STILI, ACCENTI } from '../tema.js';
 import { testSync, syncNow, scaricaDalFoglio, backupNelFoglio, leggiBackup } from '../sync.js';
-import { dischiBilanciere } from '../coach.js';
+import { dischiBilanciere, adattoManubri } from '../coach.js';
 import { chiediNotifiche, beep, sbloccaAudio } from '../timer.js';
 import { libDi } from '../libreria.js';
 
@@ -98,12 +98,15 @@ function attrezzatura_() {
     <label class="campo"><span>Peso del bilanciere (kg)</span><input type="number" inputmode="decimal" data-att="bilanciere" value="${esc(a.bilanciere)}"></label>
     <p class="muted small">Negli esercizi col bilanciere scrivi e vedi solo il peso da montare su <b>un lato</b>: l'app aggiunge da sola il bilanciere e l'altro lato. Con i tuoi dischi arrivi fino a <b>${fmt((maxB - num(a.bilanciere)) / 2, 2)} kg per lato</b> (${fmt(maxB, 2)} kg in totale).</p></section>
     <section class="card"><div class="row"><h3>Dischi</h3><span class="muted small">quantità totale</span></div>
-      <div class="dischi-tab"><div class="dt-r dt-h"><span>Kg</span><span>Quanti</span><span></span><span></span></div>
+      <div class="dischi-tab"><div class="dt-r dt-h"><span>Kg</span><span>Quanti</span><span>Manubri</span><span></span></div>
       ${a.dischi.map((d, i) => `<div class="dt-r"><input inputmode="decimal" data-disco="${i}" data-k="kg" value="${esc(d.kg)}" aria-label="Peso disco"><input inputmode="numeric" data-disco="${i}" data-k="qta" value="${esc(d.qta)}" aria-label="Quantità">
-        <span></span>
+        <label class="mini-sw"><input type="checkbox" data-disco="${i}" data-k="manubri" ${adattoManubri(d) ? 'checked' : ''}><span class="sr-only">Si monta sui manubri</span><i aria-hidden="true"></i></label>
         <button class="icon-btn small" data-action="disco-del" data-i="${i}" aria-label="Togli disco">${ico('cestino', 16)}</button></div>`).join('')}</div>
       <div class="row-btns"><button class="btn small" data-action="disco-add">${ico('piu', 16)} Disco</button><button class="btn small ghost" data-action="dischi-reset">Valori del foglio</button></div>
-      <p class="muted small">Dal foglio "Pesi": dischi per bilanciere e manubri. Sul multifunzione si usa il pacco pesi.</p></section>
+      <p class="muted small">Dal foglio "Pesi". "Quanti" è il totale che hai: sul bilanciere vanno a coppie (uno per lato), sui manubri a quattro (2 manubri × 2 estremità). Togli "Manubri" ai dischi che sui manubri non ci stanno.</p></section>
+    <section class="card form"><h3>Manubri componibili</h3>
+      <label class="campo"><span>Peso di un'impugnatura vuota, con i fermi (kg)</span><input type="number" inputmode="decimal" data-att="impugnatura" value="${esc(a.impugnatura)}"></label>
+      <p class="muted small">Negli esercizi coi manubri scrivi il peso di <b>un manubrio</b> (impugnatura compresa): l'app ti dice i dischi da mettere su ogni estremità. Pesala una volta e correggi questo numero.</p></section>
     <section class="card form"><h3>Multifunzione e aumenti</h3>
       <p class="muted small">Domyos Home Gym 900: pacco pesi a piastre. Lat machine, rematore, chest press, cavo alto e basso, leg extension e leg curl usano questo.</p>
       <div class="due"><label class="campo"><span>Pacco pesi massimo (kg)</span><input type="number" inputmode="decimal" data-att="multiMax" value="${esc(a.multiMax)}"></label>
@@ -191,7 +194,7 @@ export const azioni = {
   'home-su': el => { const i = +el.dataset.i, h = cfg().home; if (i > 0) { [h[i - 1], h[i]] = [h[i], h[i - 1]]; save(); app.render(); } },
   'home-giu': el => { const i = +el.dataset.i, h = cfg().home; if (i < h.length - 1) { [h[i + 1], h[i]] = [h[i], h[i + 1]]; save(); app.render(); } },
   'imp-prova-suono': () => { sbloccaAudio(); const s = cfg().suono; cfg().suono = true; beep(880, 0.15, 2); cfg().suono = s; },
-  'disco-add': () => { attrezzatura().dischi.push({ kg: 1, qta: 2, carrucola: true }); save(); app.render(); },
+  'disco-add': () => { attrezzatura().dischi.push({ kg: 1, qta: 2, manubri: true }); save(); app.render(); },
   'disco-del': el => { attrezzatura().dischi.splice(+el.dataset.i, 1); save(); app.render(); },
   'dischi-reset': async () => { if (await chiedi({ titolo: 'Ripristinare i dischi del foglio?', ok: 'Ripristina' })) { attrezzatura().dischi = JSON.parse(JSON.stringify(ATTREZZATURA_DEFAULT.dischi)); save(); app.render(); } },
   'sync-test': () => testSync(), 'sync-invia': () => syncNow(), 'sync-leggi': () => scaricaDalFoglio(),
@@ -231,7 +234,7 @@ export async function change(t) {
     cfg()[k] = t.checked; save(); return true;
   }
   if (t.dataset.home) { const x = cfg().home.find(h => h.k === t.dataset.home); if (x) { x.on = t.checked; save(); } return true; }
-  if (t.dataset.disco != null && t.type === 'checkbox') { attrezzatura().dischi[+t.dataset.disco].carrucola = t.checked; save(); return true; }
+  if (t.dataset.disco != null && t.type === 'checkbox') { attrezzatura().dischi[+t.dataset.disco][t.dataset.k] = t.checked; save(); return true; }
   if (t.dataset.att || t.dataset.disco != null || t.dataset.settingNum || t.dataset.setting === 'programmaInizio' || t.dataset.setting === 'attivita') { app.render(); return true; }
   return false;
 }

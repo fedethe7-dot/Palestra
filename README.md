@@ -74,6 +74,17 @@ Una volta a settimana l'app gli manda la copia completa dei dati: lui la salva n
 - Dal **5 dicembre 2026** l'app passa da sola alle schede col multifunzione (`SCHEDE_HOME_GYM` in `js/dati.js`); le schede precedenti finiscono nell'archivio.
 - Le schede nuove si mettono sempre con un interruttore in `migra()` (es. `schede660`): mai più confronti "solo se le schede sono identiche", che facevano saltare l'aggiornamento.
 
+## Pesi: un solo criterio in tutta l'app
+| Attrezzo | Cosa scrivi e vedi | Cosa resta salvato (telefono e foglio) |
+|---|---|---|
+| Bilanciere | kg **per lato**, bilanciere escluso | peso reale (bilanciere + 2 lati) |
+| Manubri componibili | kg di **un manubrio**, impugnatura compresa | uguale |
+| Multifunzione | kg del **pacco pesi** | uguale |
+
+- Ogni esercizio con carico mostra "Peso da registrare: …" e i dischi da montare (`js/dischi.js`), in Schede, Modifica e Allenamento.
+- Il calcolo dei dischi (`componi` in `js/coach.js`) prova tutte le combinazioni dei dischi disponibili e sceglie quella con meno dischi; se il carico non si fa propone i due più vicini.
+- Il volume è l'unico numero in kg reali sollevati (somma esercizi diversi).
+
 ## Pubblicare una nuova versione
 Aumenta lo stesso numero in `js/dati.js` (`VERSIONE`), `sw.js` (`VER`), `index.html` (`?v=`) e `versione.json`.
 Se l'app sul telefono resta vecchia: apri https://fedethe7-dot.github.io/Palestra/aggiorna.html
