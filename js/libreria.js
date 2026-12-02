@@ -1,5 +1,5 @@
 /* ============ LIBRERIA ESERCIZI ============
-   Esercizi fattibili con la tua attrezzatura (bilanciere, panca piana, manubri, carrucola, elastici, corpo libero),
+   Esercizi fattibili con la tua attrezzatura (bilanciere, panca piana, manubri, multifunzione Home Gym 900, elastici, corpo libero),
    foto inizio/fine (archivio pubblico dominio "free-exercise-db", in img/es/), muscoli e mappa muscolare. */
 import { S } from './dati.js';
 
@@ -17,7 +17,7 @@ const LIBRERIA_BASE = [
     muscoli: 'Pettorali',
     esecuzione: ['Sdraiato, manubri sopra il petto con i gomiti leggermente piegati.', 'Apri le braccia ad arco mantenendo fisso l\'angolo del gomito.', 'Richiudi "abbracciando" un albero, stringendo il petto in alto.'],
     errori: ['Piegare e stendere i gomiti: diventa una distensione.', 'Scendere troppo con carichi alti: stress sulla spalla.'] },
-  { nome: 'Croci al Cavo', gruppo: 'Petto', attrezzo: 'Carrucola alta', tipo: 'carico', rip: '12-15', recupero: '60 sec',
+  { nome: 'Croci al Cavo', gruppo: 'Petto', attrezzo: 'Multifunzione', tipo: 'carico', rip: '12-15', recupero: '60 sec',
     muscoli: 'Pettorali (parte bassa)',
     esecuzione: ['Di lato alla carrucola, impugna la maniglia con il braccio più vicino al cavo.', 'Busto leggermente inclinato in avanti, gomito appena piegato.', 'Porta la mano verso il basso e davanti all\'ombelico, poi torna controllato. Fai tutte le ripetizioni e cambia lato.'],
     errori: ['Ruotare il busto per aiutarti.', 'Tirare con il bicipite invece di "abbracciare".'] },
@@ -39,15 +39,15 @@ const LIBRERIA_BASE = [
     muscoli: 'Dorsali, romboidi, deltoidi posteriori, bicipiti',
     esecuzione: ['Mano e ginocchio dello stesso lato sulla panca, schiena piatta.', 'Tira il manubrio verso l\'anca, gomito vicino al corpo.', 'Scendi fino ad allungare bene il dorsale.'],
     errori: ['Ruotare il busto per alzare di più.', 'Tirare verso la spalla invece che verso l\'anca.'] },
-  { nome: 'Lat Machine Cavo', gruppo: 'Schiena', attrezzo: 'Carrucola alta', tipo: 'carico', rip: '10-12', recupero: '90 sec',
+  { nome: 'Lat Machine Cavo', gruppo: 'Schiena', attrezzo: 'Multifunzione', tipo: 'carico', rip: '10-12', recupero: '90 sec',
     muscoli: 'Gran dorsale, bicipiti, romboidi',
     esecuzione: ['In ginocchio sotto la carrucola, busto appena inclinato indietro.', 'Tira la corda o la maniglia verso il petto portando i gomiti giù e indietro.', 'Risali lento lasciando allungare bene le braccia in alto.'],
     errori: ['Tirare solo con le braccia: pensa a "mettere i gomiti in tasca".', 'Dondolare col busto.'] },
-  { nome: 'Lat Machine un Braccio', gruppo: 'Schiena', attrezzo: 'Carrucola alta', tipo: 'carico', rip: '10-12', recupero: '60 sec',
+  { nome: 'Lat Machine un Braccio', gruppo: 'Schiena', attrezzo: 'Multifunzione', tipo: 'carico', rip: '10-12', recupero: '60 sec',
     muscoli: 'Gran dorsale',
     esecuzione: ['In ginocchio, maniglia in una mano sopra la testa.', 'Porta il gomito verso il fianco, ruotando leggermente il palmo verso di te.', 'Risali lento fino all\'allungamento completo. Cambia lato.'],
     errori: ['Inclinare tutto il busto di lato.', 'Accorciare la risalita.'] },
-  { nome: 'Pullover Cavo', gruppo: 'Schiena', attrezzo: 'Carrucola alta', tipo: 'carico', rip: '12-15', recupero: '60 sec',
+  { nome: 'Pullover Cavo', gruppo: 'Schiena', attrezzo: 'Multifunzione', tipo: 'carico', rip: '12-15', recupero: '60 sec',
     muscoli: 'Gran dorsale, capo lungo del tricipite',
     esecuzione: ['In piedi davanti alla carrucola, busto inclinato in avanti, braccia tese in alto con la corda.', 'Porta le mani verso le cosce ad arco, braccia quasi tese.', 'Torna su lento senza piegare i gomiti.'],
     errori: ['Piegare i gomiti: diventa un pushdown.', 'Usare il busto per spingere giù.'] },
@@ -77,7 +77,7 @@ const LIBRERIA_BASE = [
     muscoli: 'Deltoidi laterali',
     esecuzione: ['Pesta l\'elastico con il piede opposto al braccio che lavora.', 'Alza il braccio di lato fino all\'altezza della spalla.', 'Scendi lento resistendo alla tensione.'],
     errori: ['Lasciar tornare l\'elastico di colpo.', 'Piegare troppo il gomito.'] },
-  { nome: 'Face Pull Cavo', gruppo: 'Spalle post.', attrezzo: 'Carrucola alta', tipo: 'carico', rip: '12-15', recupero: '60 sec',
+  { nome: 'Face Pull Cavo', gruppo: 'Spalle post.', attrezzo: 'Multifunzione', tipo: 'carico', rip: '12-15', recupero: '60 sec',
     muscoli: 'Deltoidi posteriori, cuffia dei rotatori, trapezio medio',
     esecuzione: ['Carrucola all\'altezza della fronte o poco sopra, corda impugnata con i pollici verso di te.', 'Tira verso il viso aprendo la corda e portando le mani ai lati delle orecchie.', 'Gomiti alti, stringi le scapole e torna controllato.'],
     errori: ['Gomiti bassi: diventa un rematore.', 'Usare un carico troppo pesante.'] },
@@ -105,11 +105,11 @@ const LIBRERIA_BASE = [
     errori: ['Staccare il gomito dalla coscia.', 'Aiutarsi con il busto.'] },
 
   // TRICIPITI
-  { nome: 'Pushdown Corda', gruppo: 'Tricipiti', attrezzo: 'Carrucola alta', tipo: 'carico', rip: '10-15', recupero: '60 sec',
+  { nome: 'Pushdown Corda', gruppo: 'Tricipiti', attrezzo: 'Multifunzione', tipo: 'carico', rip: '10-15', recupero: '60 sec',
     muscoli: 'Tricipiti',
     esecuzione: ['In piedi davanti alla carrucola, gomiti attaccati ai fianchi.', 'Spingi la corda in basso fino a braccia tese, aprendo le mani in fondo.', 'Risali fino a circa 90° senza muovere i gomiti.'],
     errori: ['Gomiti che si allargano o vanno avanti.', 'Buttare il peso del corpo sulla corda.'] },
-  { nome: 'Estensioni sopra la Testa al Cavo', gruppo: 'Tricipiti', attrezzo: 'Carrucola alta', tipo: 'carico', rip: '10-15', recupero: '60 sec',
+  { nome: 'Estensioni sopra la Testa al Cavo', gruppo: 'Tricipiti', attrezzo: 'Multifunzione', tipo: 'carico', rip: '10-15', recupero: '60 sec',
     muscoli: 'Tricipiti (soprattutto capo lungo)',
     esecuzione: ['Di spalle alla carrucola, corda dietro la testa, busto inclinato in avanti.', 'Stendi le braccia in avanti e in alto.', 'Torna indietro lento sentendo l\'allungamento del tricipite.'],
     errori: ['Gomiti troppo aperti.', 'Muovere le spalle invece dei gomiti.'] },
@@ -135,7 +135,7 @@ const LIBRERIA_BASE = [
     muscoli: 'Obliqui, core',
     esecuzione: ['Sul fianco, avambraccio a terra sotto la spalla.', 'Alza il bacino fino a formare una linea dritta.', 'Tieni la posizione e cambia lato.'],
     errori: ['Bacino che scende.', 'Spalla lontana dal gomito.'] },
-  { nome: 'Crunch al Cavo', gruppo: 'Core', attrezzo: 'Carrucola alta', tipo: 'carico', rip: '12-15', recupero: '60 sec',
+  { nome: 'Crunch al Cavo', gruppo: 'Core', attrezzo: 'Multifunzione', tipo: 'carico', rip: '12-15', recupero: '60 sec',
     muscoli: 'Retto dell\'addome',
     esecuzione: ['In ginocchio davanti alla carrucola, corda ai lati della testa.', 'Arrotola il busto portando i gomiti verso le cosce.', 'Torna su lento senza muovere le anche.'],
     errori: ['Tirare con le braccia.', 'Sedersi sui talloni invece di flettere il busto.'] },
@@ -143,6 +143,36 @@ const LIBRERIA_BASE = [
     muscoli: 'Core, addominali profondi',
     esecuzione: ['Supino, braccia verso il soffitto e gambe a 90°.', 'Allunga un braccio e la gamba opposta tenendo la schiena a terra.', 'Torna al centro e cambia lato.'],
     errori: ['Schiena che si stacca da terra.', 'Andare veloce.'] },
+
+  // MULTIFUNZIONE (Domyos Home Gym 900: pacco pesi 5-60 kg a passi di 5, sedile su 3 altezze, barra lat, maniglia, cavigliera)
+  { nome: 'Chest Press', gruppo: 'Petto', attrezzo: 'Multifunzione', tipo: 'carico', rip: '10-12', recupero: '90 sec',
+    muscoli: 'Pettorali, deltoidi anteriori, tricipiti',
+    esecuzione: ['Regola il sedile: le maniglie devono stare all\'altezza del centro del petto.', 'Schiena appoggiata, scapole strette, spingi in avanti fino a braccia quasi tese.', 'Torna indietro lento finché senti allungare il petto, senza far toccare le piastre.'],
+    errori: ['Staccare la schiena dallo schienale per spingere.', 'Lasciar sbattere il pacco pesi tra una ripetizione e l\'altra.'] },
+  { nome: 'Lat Machine', gruppo: 'Schiena', attrezzo: 'Multifunzione', tipo: 'carico', rip: '10-12', recupero: '90 sec',
+    muscoli: 'Dorsali, romboidi, bicipiti',
+    esecuzione: ['Seduto, cosce bloccate sotto i rulli, barra lat impugnata poco più larga delle spalle.', 'Petto in fuori, tira la barra verso la parte alta del petto portando i gomiti verso i fianchi.', 'Risali controllato fino a braccia tese, senza far toccare le piastre.'],
+    errori: ['Portare la barra dietro la nuca.', 'Dondolare indietro con il busto per tirare.'] },
+  { nome: 'Rematore Seduto al Cavo', gruppo: 'Schiena', attrezzo: 'Multifunzione', tipo: 'carico', rip: '10-12', recupero: '90 sec',
+    muscoli: 'Dorsali, romboidi, trapezio, deltoidi posteriori, bicipiti',
+    esecuzione: ['Cavo basso con la maniglia, piedi sui fermapiedi, ginocchia morbide, schiena dritta.', 'Tira la maniglia verso l\'ombelico portando i gomiti indietro e stringendo le scapole.', 'Torna avanti lento allungando le braccia, senza curvare la schiena.'],
+    errori: ['Usare la schiena come leva avanti e indietro.', 'Spalle che salgono verso le orecchie.'] },
+  { nome: 'Curl al Cavo Basso', gruppo: 'Bicipiti', attrezzo: 'Multifunzione', tipo: 'carico', rip: '10-12', recupero: '60 sec',
+    muscoli: 'Bicipiti, avambracci',
+    esecuzione: ['In piedi davanti al cavo basso, barra o maniglia con i palmi in su.', 'Gomiti fermi ai fianchi, porta la barra verso le spalle.', 'Scendi in 2-3 secondi fino a braccia tese.'],
+    errori: ['Gomiti che vanno avanti.', 'Slancio con la schiena.'] },
+  { nome: 'Pushdown al Cavo', gruppo: 'Tricipiti', attrezzo: 'Multifunzione', tipo: 'carico', rip: '10-15', recupero: '60 sec',
+    muscoli: 'Tricipiti',
+    esecuzione: ['In piedi davanti al cavo alto, barra o maniglia con i palmi in giù.', 'Gomiti incollati ai fianchi, spingi in basso fino a braccia tese.', 'Risali lento fino a 90° senza muovere i gomiti.'],
+    errori: ['Gomiti che si aprono o salgono.', 'Buttarsi sopra con il peso del corpo.'] },
+  { nome: 'Leg Extension', gruppo: 'Gambe', attrezzo: 'Multifunzione', tipo: 'carico', rip: '12-15', recupero: '60 sec',
+    muscoli: 'Quadricipiti',
+    esecuzione: ['Seduto, rullo (o cavigliera) appena sopra la caviglia, ginocchia allineate al perno.', 'Stendi le gambe fino in fondo e tieni 1 secondo in alto.', 'Scendi in 2-3 secondi senza far toccare le piastre.'],
+    errori: ['Calciare con lo slancio.', 'Staccare il sedere dal sedile.'] },
+  { nome: 'Leg Curl', gruppo: 'Gambe', attrezzo: 'Multifunzione', tipo: 'carico', rip: '12-15', recupero: '60 sec',
+    muscoli: 'Femorali, polpacci',
+    esecuzione: ['Cavigliera al cavo basso (o rullo dietro la caviglia), anche ferme.', 'Porta il tallone verso il gluteo piegando il ginocchio.', 'Torna lento fino a gamba quasi tesa. Fai tutte le ripetizioni e cambia gamba se lavori con la cavigliera.'],
+    errori: ['Inarcare la schiena per aiutarti.', 'Movimento a metà.'] },
 
   // GAMBE (occasionali, il calcio fa già il grosso)
   { nome: 'Squat', gruppo: 'Gambe', attrezzo: 'Bilanciere', tipo: 'carico', rip: '8-10', recupero: '2 min',
@@ -154,7 +184,7 @@ const LIBRERIA_BASE = [
     esecuzione: ['Manubri lungo i fianchi, fai un passo lungo in avanti.', 'Scendi finché il ginocchio dietro sfiora terra.', 'Spingi con la gamba davanti per tornare su.'],
     errori: ['Passo troppo corto.', 'Busto che crolla in avanti.'] },
 ];
-export const ATTREZZI = ['Bilanciere', 'Manubri', 'Carrucola alta', 'Elastici', 'Corpo libero'];
+export const ATTREZZI = ['Bilanciere', 'Manubri', 'Multifunzione', 'Elastici', 'Corpo libero'];
 
 export const VISUAL = {
   'Panca Piana': ['panca-piana', ['petto'], ['spalle_ant', 'tricipiti'], ['Scapole strette', 'Gomiti a 45-60°', 'Sfiora il petto, niente rimbalzo']],
@@ -189,6 +219,13 @@ export const VISUAL = {
   'Plank Laterale': ['plank-laterale', ['obliqui'], ['addome', 'glutei'], ['Gomito sotto la spalla', 'Bacino alto', 'Corpo dritto']],
   'Crunch al Cavo': ['crunch-al-cavo', ['addome'], ['obliqui'], ['Arrotola il busto', 'Anche ferme', "Tira con l'addome"]],
   'Dead Bug': ['dead-bug', ['addome'], ['obliqui'], ['Schiena a terra', 'Braccio e gamba opposti', 'Movimento lento']],
+  'Chest Press': ['chest-press', ['petto'], ['spalle_ant', 'tricipiti'], ['Maniglie a metà petto', 'Schiena appoggiata', 'Piastre che non toccano']],
+  'Lat Machine': ['lat-machine', ['dorsali'], ['bicipiti'], ['Barra al petto', 'Gomiti verso i fianchi', 'Risali lento']],
+  'Rematore Seduto al Cavo': ['rematore-seduto-cavo', ['dorsali'], ['trapezio', 'spalle_post', 'bicipiti'], ['Schiena dritta', "Tira all'ombelico", 'Stringi le scapole']],
+  'Curl al Cavo Basso': ['curl-cavo-basso', ['bicipiti'], ['avambracci'], ['Gomiti fermi ai fianchi', 'Stringi in alto', 'Scendi in 2-3 secondi']],
+  'Pushdown al Cavo': ['pushdown-barra', ['tricipiti'], [], ['Gomiti incollati ai fianchi', 'Braccia tese in fondo', 'Risali a 90°']],
+  'Leg Extension': ['leg-extension', ['quadricipiti'], [], ['Ginocchia al perno', '1 secondo in alto', 'Scendi lento']],
+  'Leg Curl': ['leg-curl', ['femorali'], ['polpacci'], ['Anche ferme', 'Tallone al gluteo', 'Ritorno controllato']],
   'Squat': ['squat', ['quadricipiti', 'glutei'], ['femorali', 'lombari', 'addome'], ['Anche indietro', 'Ginocchia aperte', 'Talloni a terra']],
   'Affondi Manubri': ['affondi-manubri', ['quadricipiti', 'glutei'], ['femorali'], ['Passo lungo', 'Ginocchio sfiora terra', 'Busto dritto']],
 };
@@ -265,9 +302,9 @@ export const fotoEs = (nome, gruppo, n = 0) => { const v = visualDi(nome, gruppo
 /* Attrezzo usato: dalla libreria, altrimenti dalle note dell'esercizio */
 export function attrezzoDi(e) {
   const x = libDi(e.nome);
-  if (x?.attrezzo) return x.attrezzo;
+  if (x?.attrezzo) return x.attrezzo === 'Carrucola alta' ? 'Multifunzione' : x.attrezzo;   // la vecchia carrucola a dischi è diventata il multifunzione
   const t = `${e.note || ''} ${e.nome}`.toLowerCase();
-  if (/carrucol|cavo|corda/.test(t)) return 'Carrucola alta';
+  if (/multifunzion|carrucol|cavo|corda|pacco/.test(t)) return 'Multifunzione';
   if (/bilanciere/.test(t)) return 'Bilanciere';
   if (/manubri/.test(t)) return 'Manubri';
   if (/elastic/.test(t)) return 'Elastici';

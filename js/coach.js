@@ -15,7 +15,7 @@ export const rangeDi = rip => {
 export function passoKg(e) {
   const a = attrezzatura(), att = attrezzoDi(e);
   if (att === 'Bilanciere') return 2 * (num(a.passoBilanciere) || 1);   // l'aumento è per lato: il totale sale del doppio
-  if (att === 'Carrucola alta') return num(a.passoCarrucola) || 1;
+  if (att === 'Multifunzione') return num(a.passoMulti) || 5;
   return num(a.passoManubri) || 1;
 }
 
@@ -52,6 +52,12 @@ export function dischiCarrucola(totale) {
   for (const d of disp) { let n = d.n; while (n > 0 && resto >= d.kg - 1e-9) { usati.push(d.kg); resto -= d.kg; n--; } }
   return { dischi: usati, esatto: Math.abs(resto) < 1e-6 && totale <= max, totale: usati.reduce((s, x) => s + x, 0), oltre: totale > max, max };
 }
+/* Multifunzione: pacco pesi a piastre (Home Gym 900: 5 kg l'una, fino a 60) */
+export function pacco() {
+  const a = attrezzatura(), passo = num(a.passoMulti) || 5, max = num(a.multiMax) || 60;
+  const carichi = []; for (let k = passo; k <= max + 1e-9; k += passo) carichi.push(Math.round(k * 100) / 100);
+  return { passo, max, carichi };
+}
 /* Tutti i carichi realizzabili con i dischi (a coppie sul bilanciere, singoli sulla carrucola) */
 function combinazioni(dischi, max) {
   const fatti = new Set([0]);
@@ -65,7 +71,7 @@ export function carichiPossibili(e) {
     const lato = combinazioni(a.dischi.map(d => ({ kg: num(d.kg), n: Math.floor((num(d.qta) || 0) / 2) })).filter(d => d.kg > 0), 200);
     return lato.map(x => Math.round((bar + 2 * x) * 100) / 100);
   }
-  if (att === 'Carrucola alta') return combinazioni(a.dischi.filter(d => d.carrucola).map(d => ({ kg: num(d.kg), n: num(d.qta) || 0 })).filter(d => d.kg > 0), num(a.carrucolaMax) || 30);
+  if (att === 'Multifunzione') return pacco().carichi;
   return null;
 }
 /* Carico realizzabile più vicino (per i suggerimenti del coach); a parità sceglie quello più alto */
@@ -190,7 +196,7 @@ export function gruppiIndietro() {
 }
 
 /* ---------- Nuova scheda ---------- */
-const ATT_OK = ['Bilanciere', 'Manubri', 'Carrucola alta', 'Corpo libero', 'Elastici'];
+const ATT_OK = ['Bilanciere', 'Manubri', 'Multifunzione', 'Corpo libero', 'Elastici'];
 /* Prepara una proposta: il primo esercizio di ogni sessione resta (per non perdere la progressione)
    ma cambia il range; gli altri ruotano con alternative dello stesso gruppo; i gruppi indietro prendono una serie in più. */
 export function propostaScheda() {

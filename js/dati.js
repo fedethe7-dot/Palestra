@@ -3,7 +3,7 @@
    La struttura è compatibile con le versioni precedenti: migra() aggiunge solo i campi nuovi. */
 import { normDate, todayISO, uid, num, parseISO, isoOf, weekStart, addDays, isoFrom, daysBetween } from './util.js';
 
-export const VERSIONE = '6.5.3';
+export const VERSIONE = '6.6.0';
 
 /* ---------- Le tue schede di partenza: 3 esercizi × 4 serie (novembre 2026, carichi dal foglio Allenamenti) ----------
    Sul bilanciere il carico è il peso reale (bilanciere 8,7 + dischi): l'app lo mostra per lato. */
@@ -24,6 +24,28 @@ export const SCHEDE_DEFAULT = {
     { nome: 'Plank Laterale', gruppo: 'Core', tipo: 'tempo', serie: 4, rip: '30-45', carico: '', recupero: '60 sec', note: 'Corpo libero' },
   ]},
 };
+/* ---------- Schede col multifunzione Domyos Home Gym 900: 3 esercizi × 4 serie, dal 5 dicembre 2026 ----------
+   Sul multifunzione il carico è quello del pacco pesi (5-60 kg a passi di 5): i carichi sono di partenza, da regolare alla prima serie. */
+export const DATA_HOME_GYM = '2026-12-05';
+export const SCHEDE_HOME_GYM = {
+  A: { nome: 'Petto • Spalle • Tricipiti', esercizi: [
+    { nome: 'Panca Piana', gruppo: 'Petto', tipo: 'carico', serie: 4, rip: '6-8', carico: '32.7', recupero: '150 sec', note: 'Bilanciere' },
+    { nome: 'Military Press', gruppo: 'Spalle', tipo: 'carico', serie: 4, rip: '8-10', carico: '12.7', recupero: '2 min', note: 'Bilanciere' },
+    { nome: 'Pushdown al Cavo', gruppo: 'Tricipiti', tipo: 'carico', serie: 4, rip: '10-15', carico: '15', recupero: '60 sec', note: 'Multifunzione • cavo alto, barra' },
+  ]},
+  B: { nome: 'Schiena • Bicipiti', esercizi: [
+    { nome: 'Lat Machine', gruppo: 'Schiena', tipo: 'carico', serie: 4, rip: '8-12', carico: '30', recupero: '2 min', note: 'Multifunzione • barra lat' },
+    { nome: 'Rematore Seduto al Cavo', gruppo: 'Schiena', tipo: 'carico', serie: 4, rip: '10-12', carico: '25', recupero: '90 sec', note: 'Multifunzione • cavo basso, maniglia' },
+    { nome: 'Curl al Cavo Basso', gruppo: 'Bicipiti', tipo: 'carico', serie: 4, rip: '10-12', carico: '15', recupero: '60 sec', note: 'Multifunzione • cavo basso' },
+  ]},
+  C: { nome: 'Gambe • Petto', esercizi: [
+    { nome: 'Leg Extension', gruppo: 'Gambe', tipo: 'carico', serie: 4, rip: '12-15', carico: '15', recupero: '60 sec', note: 'Multifunzione' },
+    { nome: 'Leg Curl', gruppo: 'Gambe', tipo: 'carico', serie: 4, rip: '12-15', carico: '10', recupero: '60 sec', note: 'Multifunzione • cavigliera' },
+    { nome: 'Chest Press', gruppo: 'Petto', tipo: 'carico', serie: 4, rip: '10-12', carico: '20', recupero: '90 sec', note: 'Multifunzione' },
+  ]},
+};
+/* Le schede giuste per una data: prima del 5 dicembre quelle 3 × 4 di novembre, poi quelle col multifunzione */
+export const schedePer = iso => JSON.parse(JSON.stringify(iso >= DATA_HOME_GYM ? SCHEDE_HOME_GYM : SCHEDE_DEFAULT));
 /* Le vecchie schede di partenza (4 esercizi × 3 serie): se il telefono ha ancora queste, passano alle nuove */
 const SCHEDE_VECCHIE = { A: ['panca piana', 'croci su panca', 'alzate laterali', 'pushdown corda'],
   B: ['rematore bilanciere', 'lat machine cavo', 'curl manubri', 'face pull cavo'], C: ['piegamenti', 'pullover cavo', 'hammer curl', 'plank'] };
@@ -36,7 +58,7 @@ export const ESERCIZI_STORICI = {
   B: [{ nome: 'Rematore manubrio', gruppo: 'Schiena', tipo: 'carico' }, { nome: 'Face Pull', gruppo: 'Spalle post.', tipo: 'carico' }],
   C: [{ nome: 'Pullover', gruppo: 'Schiena', tipo: 'carico' }],
 };
-export const copiaSchede = () => JSON.parse(JSON.stringify(SCHEDE_DEFAULT));
+export const copiaSchede = () => schedePer(todayISO());
 
 /* Attrezzatura (dalla scheda "Pesi" del foglio): dischi in kg con quantità totale */
 export const ATTREZZATURA_DEFAULT = {
@@ -47,6 +69,8 @@ export const ATTREZZATURA_DEFAULT = {
   ],
   carrucolaMax: 30,
   passoBilanciere: 1, passoManubri: 1, passoCarrucola: 1,   // bilanciere: aumento per lato
+  // Multifunzione Domyos Home Gym 900: pacco pesi a piastre da 5 kg fino a 60
+  multiMax: 60, passoMulti: 5,
 };
 
 /* Sezioni della schermata Oggi, nell'ordine scelto */
@@ -88,6 +112,8 @@ export function pulisciAllenamenti(list) {
   });
   return Object.values(out);
 }
+
+const nomiSchede = sc => Object.fromEntries(Object.entries(sc || {}).map(([k, x]) => [k, (x.esercizi || []).map(e => String(e.nome).toLowerCase())]));
 
 export function migra(d) {
   d = d || {};
@@ -139,6 +165,23 @@ export function migra(d) {
     });
     settings.schedaNov26 = true;
   }
+  /* 6.6.0: le schede nuove le metto SEMPRE (prima cambiavano solo se il telefono aveva le schede vecchie identiche,
+     e con una sola modifica l'aggiornamento veniva saltato). Le schede che c'erano finiscono nell'archivio. */
+  const programmi = [...(d.programmi || [])];
+  const oggi = todayISO();
+  const cambiaSchede = (flag, motivo) => {
+    const nuove = schedePer(oggi);
+    if (d.schede && JSON.stringify(nomiSchede(schede)) !== JSON.stringify(nomiSchede(nuove)))
+      programmi.push({ inizio: settings.programmaInizio || oggi, fine: oggi, schede: JSON.parse(JSON.stringify(schede)), motivo });
+    Object.keys(schede).forEach(k => delete schede[k]);
+    Object.assign(schede, nuove);
+    settings.programmaInizio = oggi;
+    settings.programmaRimanda = '';
+    settings[flag] = true;
+  };
+  if (!d.settings) { settings.schede660 = true; if (oggi >= DATA_HOME_GYM) settings.schedeHomeGym = true; }
+  if (!settings.schede660) cambiaSchede('schede660', 'Schede 3 × 4 (aggiornamento 6.6.0)');
+  if (!settings.schedeHomeGym && oggi >= DATA_HOME_GYM) cambiaSchede('schedeHomeGym', 'Arrivo del multifunzione Home Gym 900');
   // Fabbisogno dai dati reali (orologio + attività + palestra): attivato una volta, si può cambiare in Impostazioni
   if (!settings.attivitaAutoAttivata) { settings.attivita = 'auto'; settings.attivitaAutoAttivata = true; }
   if (!settings.programmaInizio) {
@@ -153,7 +196,7 @@ export function migra(d) {
     misure: (d.misure || []).filter(m => normDate(m.date)),
     settings,
     schede,
-    programmi: d.programmi || [],
+    programmi,
     eserciziMiei: d.eserciziMiei || [],
     draft: d.draft ? { cur: 0, ...d.draft } : null,
     outbox: d.outbox || [],
@@ -192,6 +235,8 @@ export function carica() {
 }
 S.db = carica();
 let salvaErr = false;
+// Salvo subito quello che migra() ha cambiato (es. schede nuove), così resta anche se chiudi l'app senza toccare niente
+setTimeout(() => { try { if (localStorage.getItem(KEY)) save(); } catch (e) {} }, 0);
 export function save() {
   try { localStorage.setItem(KEY, JSON.stringify(S.db)); salvaErr = false; }
   catch (e) { if (!salvaErr) { salvaErr = true; alertSpazio(); } }

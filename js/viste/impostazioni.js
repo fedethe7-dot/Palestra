@@ -98,17 +98,19 @@ function attrezzatura_() {
     <label class="campo"><span>Peso del bilanciere (kg)</span><input type="number" inputmode="decimal" data-att="bilanciere" value="${esc(a.bilanciere)}"></label>
     <p class="muted small">Negli esercizi col bilanciere scrivi e vedi solo il peso da montare su <b>un lato</b>: l'app aggiunge da sola il bilanciere e l'altro lato. Con i tuoi dischi arrivi fino a <b>${fmt((maxB - num(a.bilanciere)) / 2, 2)} kg per lato</b> (${fmt(maxB, 2)} kg in totale).</p></section>
     <section class="card"><div class="row"><h3>Dischi</h3><span class="muted small">quantità totale</span></div>
-      <div class="dischi-tab"><div class="dt-r dt-h"><span>Kg</span><span>Quanti</span><span>Carrucola</span><span></span></div>
+      <div class="dischi-tab"><div class="dt-r dt-h"><span>Kg</span><span>Quanti</span><span></span><span></span></div>
       ${a.dischi.map((d, i) => `<div class="dt-r"><input inputmode="decimal" data-disco="${i}" data-k="kg" value="${esc(d.kg)}" aria-label="Peso disco"><input inputmode="numeric" data-disco="${i}" data-k="qta" value="${esc(d.qta)}" aria-label="Quantità">
-        <label class="mini-sw"><input type="checkbox" data-disco="${i}" data-k="carrucola" ${d.carrucola ? 'checked' : ''}><span class="sr-only">Usabile sulla carrucola</span><i aria-hidden="true"></i></label>
+        <span></span>
         <button class="icon-btn small" data-action="disco-del" data-i="${i}" aria-label="Togli disco">${ico('cestino', 16)}</button></div>`).join('')}</div>
       <div class="row-btns"><button class="btn small" data-action="disco-add">${ico('piu', 16)} Disco</button><button class="btn small ghost" data-action="dischi-reset">Valori del foglio</button></div>
-      <p class="muted small">Dal foglio "Pesi": sulla carrucola vanno solo i dischi piccoli (quelli grandi non ci stanno contro il muro).</p></section>
-    <section class="card form"><h3>Carrucola e aumenti</h3>
-      <label class="campo"><span>Carico massimo carrucola (kg)</span><input type="number" inputmode="decimal" data-att="carrucolaMax" value="${esc(a.carrucolaMax)}"></label>
+      <p class="muted small">Dal foglio "Pesi": dischi per bilanciere e manubri. Sul multifunzione si usa il pacco pesi.</p></section>
+    <section class="card form"><h3>Multifunzione e aumenti</h3>
+      <p class="muted small">Domyos Home Gym 900: pacco pesi a piastre. Lat machine, rematore, chest press, cavo alto e basso, leg extension e leg curl usano questo.</p>
+      <div class="due"><label class="campo"><span>Pacco pesi massimo (kg)</span><input type="number" inputmode="decimal" data-att="multiMax" value="${esc(a.multiMax)}"></label>
+        <label class="campo"><span>Peso di ogni piastra (kg)</span><input inputmode="decimal" data-att="passoMulti" value="${esc(a.passoMulti)}"></label></div>
       <div class="due"><label class="campo"><span>Aumento bilanciere (per lato)</span><input inputmode="decimal" data-att="passoBilanciere" value="${esc(a.passoBilanciere)}"></label>
         <label class="campo"><span>Aumento manubri</span><input inputmode="decimal" data-att="passoManubri" value="${esc(a.passoManubri)}"></label>
-        <label class="campo"><span>Aumento carrucola</span><input inputmode="decimal" data-att="passoCarrucola" value="${esc(a.passoCarrucola)}"></label></div>
+        </div>
       <p class="muted small">Di quanti kg sale il carico quando il coach dice "aumenta" e quando premi + durante l'allenamento.</p></section>`;
 }
 

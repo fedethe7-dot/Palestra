@@ -4,7 +4,7 @@
 import { S, save, cfg, records, lastFor, durataAuto, durataDraft, riallineaTempo, stimaKcal, bodyKg, nextSession } from '../dati.js';
 import { esc, fmt, num, todayISO, toast, chiedi, restSec, vibra, uid, secTxt, clamp, fmtDateLong } from '../util.js';
 import { ico, app, apriFoglio, chiudiFoglio, festa } from '../ui.js';
-import { obiettivo, passoKg, dischiBilanciere, dischiCarrucola, riscaldamento, eRecord, rangeDi, perLato, aLato, daLato, kgN, kgT } from '../coach.js';
+import { obiettivo, passoKg, dischiBilanciere, pacco, riscaldamento, eRecord, rangeDi, perLato, aLato, daLato, kgN, kgT } from '../coach.js';
 import { libDi, visualDi, fotoEs, attrezzoDi, alternative, mappaMuscoli, NOMI_MUSCOLI, libreria, GRUPPI } from '../libreria.js';
 import { startRest, stopRest, addRest, apriRestFull, chiudiRestFull, workStato, workDur, workStart, workPause, workResume, workReset, workStop, workSetDur, schermoAcceso, sbloccaAudio, beep } from '../timer.js';
 import { queue, workoutPayload } from '../sync.js';
@@ -38,10 +38,10 @@ function dischiInfo(e, kg) {
     return `<div class="dischi" aria-label="Dischi per lato">${ico('dischi', 18)}<span>Per lato:</span>${r.lato.length ? r.lato.map(d => `<i class="disco d${String(d).replace('.', '_')}">${fmt(d, 2)}</i>`).join('') : '<em>niente</em>'}
       ${r.esatto ? `<em class="muted">totale ${fmt(r.totale, 2)} kg</em>` : `<em class="warn">non esatto: ${fmt(aLato(e, r.totale), 2)} kg per lato con i tuoi dischi</em>`}</div>`;
   }
-  if (att === 'Carrucola alta') {
-    const r = dischiCarrucola(kg);
-    return `<div class="dischi">${ico('dischi', 18)}<span>Carrucola:</span>${r.dischi.map(d => `<i class="disco d${String(d).replace('.', '_')}">${fmt(d, 2)}</i>`).join('') || '<em>—</em>'}
-      ${r.oltre ? `<em class="warn">oltre il massimo (${fmt(r.max)} kg)</em>` : r.esatto ? '' : `<em class="warn">${fmt(r.totale, 2)} kg con i tuoi dischi</em>`}</div>`;
+  if (att === 'Multifunzione') {
+    const p = pacco(), piastre = Math.round(kg / p.passo * 100) / 100;
+    return `<div class="dischi">${ico('dischi', 18)}<span>Pacco pesi:</span><em>perno su ${Number.isInteger(piastre) ? piastre : '?'} ${piastre === 1 ? 'piastra' : 'piastre'} (${fmt(kg, 2)} kg)</em>
+      ${kg > p.max ? `<em class="warn">oltre il massimo (${fmt(p.max)} kg)</em>` : Number.isInteger(piastre) ? '' : `<em class="warn">il pacco va a passi di ${fmt(p.passo)} kg</em>`}</div>`;
   }
   return '';
 }

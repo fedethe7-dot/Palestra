@@ -68,6 +68,12 @@ Una volta a settimana l'app gli manda la copia completa dei dati: lui la salva n
 - Per ricompilarlo serve la chiave di firma `palestra.jks` (non è nel repository: la tiene Federico), con la sua password:
   `PALESTRA_KEYSTORE=/percorso/palestra.jks PALESTRA_KS_PASS=... gradle assembleRelease` dentro `android/`.
 
+## Multifunzione (Domyos Home Gym 900)
+- Pacco pesi da 5 a 60 kg a piastre da 5 (Impostazioni → Attrezzatura → Multifunzione); ha preso il posto della carrucola a dischi.
+- Esercizi: Lat Machine, Rematore Seduto al Cavo, Chest Press, Pushdown al Cavo, Curl al Cavo Basso, Leg Extension, Leg Curl (più quelli al cavo che c'erano già).
+- Dal **5 dicembre 2026** l'app passa da sola alle schede col multifunzione (`SCHEDE_HOME_GYM` in `js/dati.js`); le schede precedenti finiscono nell'archivio.
+- Le schede nuove si mettono sempre con un interruttore in `migra()` (es. `schede660`): mai più confronti "solo se le schede sono identiche", che facevano saltare l'aggiornamento.
+
 ## Pubblicare una nuova versione
 Aumenta lo stesso numero in `js/dati.js` (`VERSIONE`), `sw.js` (`VER`), `index.html` (`?v=`) e `versione.json`.
 Se l'app sul telefono resta vecchia: apri https://fedethe7-dot.github.io/Palestra/aggiorna.html
